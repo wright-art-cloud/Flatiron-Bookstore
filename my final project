@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+<header>
+<h1 style="text-align: center; font-size: 40px;">Welcome to the Dictionary</h1>
+</header>
+
+<main>
+  
+  <section aria-label="Dictionary Search">
+  <form id="searchForm">
+  <input 
+  style="width: 300px; padding: 7px; margin: 10px; 
+  font-size: 16px;" type="text" id="wordInput" 
+  placeholder="Enter a word" 
+  aria-label="Search word"
+  required
+  >
+
+  <button style="width: 100px; padding: 7px; margin: 10px;" 
+  type="submit">Search</button>
+</form>
+  </section>
+
+<section aria-label="Search Results">
+<div id="result"></div>
+
+<audio id="audio" controls style="display: none;"></audio>
+</section>
+</main>
+
+    <script>
+       const form = document.getElementById("searchForm");
+const input = document.getElementById("wordInput");
+const resultDiv = document.getElementById("result");
+
+const API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const word = input.value.trim();
+
+  if (!word) {
+    resultDiv.innerHTML = "<p class='error'>Please enter a word.</p>";
+    return;
+  }
+
+resultDiv.innerHTML = "<p>Loading...</p>";
+
+  try {
+    const response = await fetch(API_URL + word);
+
+    if (!response.ok) {
+      throw new Error("Word not found");
+    }
+
+    const data = await response.json();
+
+    displayWord(data[0]);
+
+  } catch (error) {
+    resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+  }
+});
+
+function displayWord(data) {
+  const word = data.word;
+  const phonetic = data.phonetic || "N/A";
+  const meanings = data.meanings[0];
+
+  const definition = meanings.definitions[0].definition;
+  const example = meanings.definitions[0].example || "No example available";
+  const synonyms = meanings.definitions[0].synonyms?.join(", ") || "No synonyms available";
+  const partOfSpeech = meanings.partOfSpeech;
+  const audioUrl = data.phonetics[0]?.audio || "";
+
+  resultDiv.innerHTML = `
+    <h2 class="highlight">${word}</h2>
+    <p><strong>Pronunciation:</strong> ${phonetic}</p>
+    <p><strong>Definition:</strong> ${definition}</p>
+    <p><strong>Example:</strong> ${example}</p>
+    <p><strong>Synonyms:</strong> ${synonyms}</p>
+    <p><strong>Part of Speech:</strong> ${partOfSpeech}</p>
+    ${audioUrl ? `<audio controls src="${audioUrl}"></audio>` : ""}
+  `;
+}
+</script>
+
+</body>
+</html>
